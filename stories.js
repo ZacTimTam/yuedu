@@ -1,3 +1,4 @@
+import cases from './cases.js'
 import extended from "./extended.js"
 import {pinyin} from 'pinyin-pro'
 const data=[
@@ -68,14 +69,21 @@ const data=[
 身后/behind-me 的/linking-particle 群山/mountains 已经/already 被/passive-marker 夕阳/setting-sun 染成/dye 了/completed-action 金色/gold 。|The setting sun had turned the mountains behind me gold.
 上岸/go-ashore 之前/before ， 我/I 把/object-marker 信/letter 放回/put-back 了/completed-action 原处/original-place ， 还/also 加上/add 了/completed-action 一/one 句/sentence 话/words 。|Before going ashore, I put the letter back and added a sentence.
 “ 别/don’t 忘了/forget 看/look-at 水里/in-the-water 的/linking-particle 天空/sky 。 ”|“Don’t forget to look at the sky in the water.”`]]
-export default data.concat(extended).map(([zh,en,level,topic,body],id)=>{
-const lines=body.trim().split('\n').map(line=>{
+export default data.concat(extended,cases).map(([zh,en,level,topic,body],id)=>{
+const chapters=[]
+const lines=[]
+for(const line of body.trim().split('\n')){
+if(line.startsWith('#')){
+ const [title,translation]=line.slice(1).split('|')
+ chapters.push({title,translation,start:lines.length})
+ continue
+}
 const [s,english]=line.split('|')
 const words=s.split(' ').map(t=>{
 const [w,m]=t.split('/')
-return {w,m:m?.replaceAll('-',' '),py:m?({这儿:"zhèr",一点儿:"yì diǎnr",一会儿:"yí huìr",不一会儿:"bù yí huìr",奶奶:"nǎi nai",朋友:"péng you",本事:"běn shi",地方:"dì fang",明白:"míng bai",对不起:"duì bu qǐ",得:m==="have-to"?"děi":"de",行:"háng",数:"shǔ",教:"jiāo",空地:"kòng dì",看店:"kān diàn",好好:"hǎo hāo",好奇地:'hào qí de',橘子:'jú zi',东西:'dōng xi',窗户:'chuāng hu',早上:'zǎo shang',眼睛:'yǎn jing',谢谢:'xiè xie',包子:'bāo zi',菜包子:'cài bāo zi',看看:'kàn kan',只:m==='only'?'zhǐ':'zhī',扎:'zā',了:'le',着:'zhe',的:'de',地:'de',还:'hái',种:'zhǒng'}[w]||pinyin(w)):''}
+return {w,m:m?.replaceAll('-',' '),py:m?({背着:'bēi zhe',场:'chǎng',空:'kōng',重:'zhòng',为:'wèi',看:m==='watch-over'?'kān':'kàn',一共:'yí gòng',点儿:'diǎnr',差点儿:'chà diǎnr',哪儿:'nǎr',钥匙:'yào shi',弟弟:'dì di',姐姐:'jiě jie',椅子:'yǐ zi',箱子:'xiāng zi',孩子们:'hái zi men',衣服:'yī fu',这儿:"zhèr",一点儿:"yì diǎnr",一会儿:"yí huìr",不一会儿:"bù yí huìr",奶奶:"nǎi nai",朋友:"péng you",本事:"běn shi",地方:"dì fang",明白:"míng bai",对不起:"duì bu qǐ",得:m==="have-to"?"děi":"de",行:"háng",数:"shǔ",教:"jiāo",空地:"kòng dì",看店:"kān diàn",好好:"hǎo hāo",好奇地:'hào qí de',橘子:'jú zi',东西:'dōng xi',窗户:'chuāng hu',早上:'zǎo shang',眼睛:'yǎn jing',谢谢:'xiè xie',包子:'bāo zi',菜包子:'cài bāo zi',看看:'kàn kan',只:m==='only'?'zhǐ':'zhī',扎:'zā',了:'le',着:'zhe',的:'de',地:'de',还:'hái',种:'zhǒng'}[w]||pinyin(w)):''}
 })
-return {words,english,cn:words.map(t=>t.w).join('')}
-})
-return {id,zh,en,level,topic,lines,minutes:id>=7?Math.ceil(lines.map(l=>l.cn).join("").length/65):level===3? [3,2,3,4][id]:level}
+lines.push({words,english,cn:words.map(t=>t.w).join('')})
+}
+return {chapters,id,zh,en,level,topic,lines,minutes:id>=7?Math.ceil(lines.map(l=>l.cn).join("").length/65):level===3? [3,2,3,4][id]:level}
 })

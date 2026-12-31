@@ -29,10 +29,26 @@ await click('Saved')
 await p.waitForSelector('.card')
 await click('Vocabulary')
 await p.waitForSelector('.entry')
-await click("Explore");await click("level 0");await p.waitForFunction(()=>document.images.length===10&&Array.from(document.images).every(i=>i.naturalWidth))
+await click("Explore");await click("level 0");await p.waitForFunction(()=>document.images.length===12&&Array.from(document.images).every(i=>i.naturalWidth))
 for(const id of [7,8,9]){
  await click("open "+id)
  await p.waitForFunction(()=>document.querySelectorAll(".line").length>=20)
  await click("word 0,0");await click("close");await click("back")
+}
+await p.selectOption('#topic','Crime')
+for(const id of [10,11]){
+ await click('open '+id)
+ for(let i=0;i<5;i++){
+  if(i) await click('chapter '+i)
+  await p.waitForFunction(i=>document.querySelector('.chapters select')?.selectedIndex===i,i)
+  if(await p.locator('.line p').count()<9)throw Error('Missing translation')
+  if(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth))throw Error('Reader too wide')
+  if(i===2){
+   await click('word 0,0');await click('close')
+   await p.reload();await click('open '+id)
+   await p.waitForFunction(()=>document.querySelector('.chapters select').selectedIndex===2)
+  }
+ }
+ await click('finish')
 }
 await browser.close()

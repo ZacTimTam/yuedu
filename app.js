@@ -20,7 +20,7 @@ const mark=s=>button('save '+s.id,icon(Bookmark,20),'mark '+(state.saved.include
 const meta=s=>`<div class="meta"><b class="level l${s.level}">HSK ${s.level}</b><span>${icon(Clock3,15)}${s.minutes} min</span><i></i>${s.topic}${state.read.includes(s.id)?icon(Check,17):''}</div>`
 const title=s=>`<h2 lang="zh-CN">${s.zh}</h2><div class="en">${s.en}</div>`
 function card(s){
-return `<article><button class="card" data-action="open ${s.id}"><img src="/${s.id}.webp" alt=""><div class="info">${meta(s)}${title(s)}</div></button>${mark(s)}</article>`
+return `<article><button class="card" data-action="open ${s.id}"><img src="/${s.id}.webp" alt=""><div class="info">${meta(s)}${title(s)}${s.chapters.length?`<div class="resume">${state.positions?.[s.id]?'Resume chapter '+(state.positions[s.id]+1):s.chapters.length+' chapters'}</div>`:''}</div></button>${mark(s)}</article>`
 }
 function library(){
 header()
@@ -32,19 +32,31 @@ main.innerHTML=`${explore?`<section class="hero"><div class="eyebrow">${icon(Sta
 <label>${icon(SlidersHorizontal,16)}${topic}${icon(ChevronDown,16)}<select aria-label="Story topic" id="topic">${['All topics',...new Set(stories.map(s=>s.topic))].map(t=>`<option ${topic===t?'selected':''}>${t}</option>`).join('')}</select></label></div>
 <div class="grid"></div>`
 $('#topic').onchange=e=>{topic=e.target.value;library()}
-const list=[...stories.slice(7),...stories.slice(1,7),s].filter(s=>(explore||state.saved.includes(s.id))&&(!state.level||state.level===s.level)&&(topic==='All topics'||topic===s.topic))
+const list=[...stories.slice(10),...stories.slice(7,10),...stories.slice(1,7),s].filter(s=>(explore||state.saved.includes(s.id))&&(!state.level||state.level===s.level)&&(topic==='All topics'||topic===s.topic))
 $('.grid').innerHTML=list.map(card).join('')||`<div class="empty">${!explore&&!state.saved.length?'Bookmark a story to find it here.':'No stories match these filters.'}<br>${button(!explore&&!state.saved.length?'Explore':'reset',!explore&&!state.saved.length?'Explore stories':'Clear filters','primary')}</div>`
 }
 function vocab(){
 main.innerHTML=`<h1>Vocabulary</h1><p>${state.words.length} saved words</p>`+(state.words.map((w,i)=>`<div class="entry"><strong>${w.w}</strong><span>${w.py}</span><div>${w.m}</div>${button('say '+i,icon(Volume2),'','Listen')}${button('remove '+i,icon(Trash2),'','Remove word')}</div>`).join('')||`<div class="empty">Tap any word in a story to save it here.<br>${button('Explore','Explore stories','primary')}</div>`)
 }
+state.positions ??= {}
+function showChapter(story,index){
+ stop()
+ const chapter=story.chapters[index]
+ if(chapter)state.positions[story.id]=index
+ current={...story,index,lines:chapter?story.lines.slice(chapter.start,story.chapters[index+1]?.start):story.lines}
+ reader()
+ scrollTo(0,0)
+}
 function reader(){
-const s=current
+const s=current,chapter=s.chapters[s.index]
 main.innerHTML=`<div class="reader"><div class="between">${button('back',icon(ArrowLeft)+page)}${mark(s)}</div>${title(s)}${meta(s)}
+${chapter?`<div class="chapters"><select aria-label="Choose chapter">${s.chapters.map((c,i)=>`<option value="${i}" ${i===s.index?'selected':''}>Chapter ${i+1} of ${s.chapters.length} · ${c.title}</option>`).join('')}</select>${state.english?'<p>'+chapter.translation+'</p>':''}</div>`:''}
 <div class="bar">${button('listen',icon(Play,16)+'Listen','primary')}${button('pin','Pinyin',state.pin?'chosen':'')}${button('english','English',state.english?'chosen':'')}</div>
 <p class="hint">Tap a word for its meaning and pronunciation.</p>
 ${s.lines.map((l,i)=>`<section class="line"><div lang="zh-CN">${l.words.map((t,j)=>t.m?button('word '+i+','+j,`<ruby>${t.w}${state.pin?'<rt>'+t.py+'</rt>':''}</ruby>`,'token'):t.w).join('')}</div>${state.english?'<p>'+l.english+'</p>':''}</section>`).join('')}
-${button('finish',icon(Check)+(state.read.includes(s.id)?'Finished · Back to '+page:'Finish story'),'primary')}</div>`
+<div class="between">${s.index>0?button('chapter '+(s.index-1),icon(ArrowLeft)+'Previous'):''}
+${s.index+1<s.chapters.length?button('chapter '+(s.index+1),'Next chapter'+icon(ArrowRight),'primary'):button('finish',icon(Check)+(state.read.includes(s.id)?'Finished · Back to '+page:'Finish story'),'primary')}</div></div>`
+if(chapter) $('.chapters select').onchange=e=>{showChapter(stories[s.id],+e.target.value);save()}
 }
 function dialog(content){
 modal.innerHTML=button('close',icon(X),'close','Close')+content
@@ -95,7 +107,8 @@ stop();current=null;modal.close();if(action!=='back'){page=action;topic='All top
 }else switch(action){
 case 'level':state.level=n;library();break
 case 'reset':state.level=0;topic='All topics';library();break
-case 'open':stop();modal.close();current=stories[n];reader();scrollTo(0,0);break
+case 'open':stop();modal.close();showChapter(stories[n],state.positions[n]||0);break
+case 'chapter':showChapter(stories[current.id],n);break
 case 'save':
 if(state.saved.includes(n))state.saved=state.saved.filter(x=>x!==n)
 else state.saved.push(n)
@@ -105,7 +118,7 @@ break
 case 'word':{stop();const [i,j]=arg.split(',');selected=current.lines[i].words[j];word();break}
 case 'add':{const i=state.words.findIndex(x=>x.w===selected.w&&x.m===selected.m);if(i<0)state.words.unshift(selected);else state.words.splice(i,1);word();break}
 case 'remove':state.words.splice(n,1);vocab();break
-case 'finish':if(!state.read.includes(current.id))state.read.push(current.id);stop();current=null;library();scrollTo(0,0);toast('Story completed!');break
+case 'finish':delete state.positions[current.id];if(!state.read.includes(current.id))state.read.push(current.id);stop();current=null;library();scrollTo(0,0);toast('Story completed!');break
 case 'pin':case 'english':stop();state[action]=!state[action];if(current)reader();if(modal.open)settings();break
 case 'settings':settings();break
 case 'search':search();break

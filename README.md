@@ -1,6 +1,6 @@
 # Yuedu 阅读
 
-A static Chinese reader with ten illustrated stories, HSK 3 selected by default, optional pinyin and English, tap-to-translate vocabulary and reading progress. Mandarin playback depends on the voices available on your device. Progress stays in local browser storage for each origin.
+A static Chinese reader with twelve illustrated stories, including two five-chapter crime mysteries, HSK 3 selected by default, optional pinyin and English, tap-to-translate vocabulary and reading progress. Mandarin playback depends on the voices available on your device. Progress stays in local browser storage for each origin.
 
 ## Run locally
 
