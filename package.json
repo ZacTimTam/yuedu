@@ -1,0 +1,25 @@
+{
+  "name": "yuedu",
+  "version": "1.0.0",
+  "description": "Illustrated Chinese reading practice with pinyin, translations and saved vocabulary",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
+    "test": "node test.mjs",
+    "offline": "npm run build && node offline.mjs",
+    "preview": "vite preview",
+    "test:offline": "npm run offline && node offline-test.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.2",
+    "lucide": "^1.97.0",
+    "pinyin-pro": "^3.29.5",
+    "playwright-core": "^1.66.1",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
