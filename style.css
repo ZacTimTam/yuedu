@@ -1,5 +1,5 @@
 *{box-sizing:border-box}
-:root{--red:#d44935;--border:#e7e4dc;--muted:#696964;color:#262925;background:#fcfbf7;font:16px 'DM Sans Variable',sans-serif}
+:root{--red:#c13e2b;--border:#e7e4dc;--muted:#696964;color:#262925;background:#fcfbf7;font:16px 'DM Sans Variable',sans-serif}
 body,h1,h2{margin:0}
 button,input,select{font:inherit;color:inherit}
 button,label,.row,.tools,nav,.wrap,.meta,.meta span,.filters,.chips,.between,.bar,.entry,.eyebrow{display:flex;align-items:center;gap:9px}
@@ -33,7 +33,7 @@ h2[lang]{font-family:'Noto Serif CJK SC','Songti SC',SimSun,serif;font-weight:70
 i{width:4px;height:4px;background:#aaa69b;border-radius:50%}
 .level{font-size:12px;letter-spacing:.2px;padding:5px 10px;background:#dceee2;color:#236549;border-radius:7px}
 .l1{background:#e3f1fa;color:#265d89}.l2{background:#e6e2fb;color:#624496}.l4{background:#fae0cb;color:#96401c}
-.primary,.chips button,label,.bar button,dialog .row button,select{border:1px solid var(--border);background:white;border-radius:30px;font-size:14px;padding:10px 19px;font-weight:600}
+.primary,.chips button,label,.bar button,:where(dialog) .row button,select{border:1px solid var(--border);background:white;border-radius:30px;font-size:14px;padding:10px 19px;font-weight:600}
 button.primary{background:var(--red);color:white;border-color:transparent;padding:13px 23px;font-size:15px;border-radius:12px}
 .primary:hover{background:#ba3928}
 .mark{width:42px;height:42px;border-radius:50%;background:#fffdf6ed;color:#383832}
@@ -125,3 +125,5 @@ h1{font-size:23px;margin-bottom:12px}
 .chapters p{margin-top:0}
 .resume{color:var(--red);font-size:14px;margin-top:10px}
 .reader .line{overflow-wrap:anywhere}
+dialog .row{flex-wrap:wrap}
+dialog .row button{flex:1 0 auto;padding:11px 14px}

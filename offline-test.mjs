@@ -16,7 +16,16 @@ await click('save 1')
 await click('open 0')
 await click('english')
 await click('word 0,0')
+async function checkDialogContrast(){
+ const colors=await p.locator('dialog .row button').evaluateAll(buttons=>buttons.map(b=>{
+  const style=getComputedStyle(b)
+  return [style.color,style.backgroundColor]
+ }))
+ if(colors.length!==2||colors.some(([text,background])=>text===background))throw Error('Unreadable dialog buttons')
+}
+await checkDialogContrast()
 await click('add')
+await checkDialogContrast()
 await click('close')
 await click('finish')
 await click('level 2')
