@@ -1,6 +1,6 @@
 # Yuedu 阅读
 
-A static Chinese reader with twelve illustrated stories, including two five-chapter crime mysteries, HSK 3 selected by default, optional pinyin and English, tap-to-translate vocabulary and reading progress. Mandarin playback depends on the voices available on your device. Progress stays in local browser storage for each origin.
+A static Chinese reader with twelve illustrated stories, including two five-chapter crime mysteries, HSK 3 selected by default, optional pinyin and English, tap-to-translate vocabulary and reading progress. Story and vocabulary audio is bundled. Device speech synthesis is a fallback if a recording fails to load. Progress stays in local browser storage for each origin.
 
 ## Run locally
 
@@ -49,3 +49,9 @@ Save and deploy. Pushes to main trigger new production builds. No server, API ke
 ## Browser checks
 
 Install the Playwright Chromium browser with `npx playwright-core install chromium` or set `CHROMIUM_PATH` to your installed Chromium executable. Run `npm test` while the development server is running. Run `npm run test:offline` independently to build and exercise the standalone version with network access disabled.
+
+## Mandarin audio
+
+The MP3 files in `public/audio` contain synthetic speech generated with the [Huayan Mandarin voice](https://huggingface.co/rhasspy/piper-voices/tree/main/zh/zh_CN/huayan/medium). The browser requests a track for each chapter and loads vocabulary audio in small groups. The standalone HTML embeds both. `audio.json` maps chapter lines and pinyin to time offsets. Regenerate the affected tracks and timings when editing story text. Story speed is adjustable. Individual words play at a fixed practice speed.
+
+After `npm run offline`, run `node audio-test.mjs` with the Chromium setup above. Set `TEST_URL` to test an HTTP deployment instead. The test disables device speech and checks playback, highlighting, stops, chapter changes, and both word controls.

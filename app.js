@@ -1,3 +1,4 @@
+import {listen,halt} from './playback.js'
 import '@fontsource-variable/dm-sans'
 import './style.css'
 import stories from './stories'
@@ -70,28 +71,40 @@ function toast(msg){
 if(modal.open){let status=modal.querySelector('small')||modal.appendChild(document.createElement('small'));status.textContent=msg;return}clearTimeout(timer);$('#toast').textContent=msg;timer=setTimeout(()=>$('#toast').textContent='',3200)
 }
 function stop(){
-playing=false;window.speechSynthesis?.cancel()
-$('.speaking')?.classList.remove('speaking')
-const b=$('[data-action=listen]')
-if(b)b.innerHTML=icon(Play,16)+'Listen'
+ halt()
+ playing=false
+ $('.speaking')?.classList.remove('speaking')
+ const b=$('[data-action=listen]')
+ if(b)b.innerHTML=icon(Play,16)+'Listen'
+ const sayButton=$('.pronouncing')
+ if(sayButton){
+  sayButton.classList.remove('pronouncing')
+  sayButton.innerHTML=icon(Volume2)+(modal.open?'Listen':'')
+ }
 }
-function say(text,next){
-if(!window.speechSynthesis){stop();toast('Mandarin speech is unavailable in this browser.');return}
-const u=new SpeechSynthesisUtterance(text)
-u.lang='zh-CN';u.rate=state.speed
-u.onend=()=>{if(playing&&next)next()}
-u.onerror=e=>{if(!['canceled','interrupted'].includes(e.error)){stop();toast('Install a Mandarin voice on your device to listen.')}}
-speechSynthesis.speak(u)
+function startAudio(button,word){
+ stop()
+ if(word){
+  button.classList.add('pronouncing')
+  button.innerHTML=icon(Volume2)+(modal.open?'Playing…':'')
+ }else{
+  playing=true
+  button.innerHTML=icon(Pause,16)+'Stop'
+ }
+ listen({story:word?null:current,word,speed:state.speed,finish:stop,
+  highlight(i){
+   $('.speaking')?.classList.remove('speaking')
+   const line=document.querySelectorAll('.line')[i]
+   line?.classList.add('speaking')
+   line?.scrollIntoView({block:'nearest'})
+  },
+  error(){
+   stop()
+   toast('Audio could not load. Check your connection and tap Listen again.')
+  }
+ })
 }
-function play(i){
-if(i===current.lines.length)return stop()
-playing=true
-$('[data-action=listen]').innerHTML=icon(Pause,16)+'Stop'
-$('.speaking')?.classList.remove('speaking')
-const l=document.querySelectorAll('.line')[i];l.classList.add('speaking')
-l.scrollIntoView({block:'nearest'})
-say(current.lines[i].cn,()=>play(i+1))
-}
+modal.addEventListener('close',()=>{if($('.pronouncing'))stop()})
 function search(){
 dialog('<h2>Search stories</h2><input placeholder="Chinese, English or topic" aria-label="Search stories"><div id="results"></div>')
 const input=$('input')
@@ -123,14 +136,14 @@ case 'pin':case 'english':stop();state[action]=!state[action];if(current)reader(
 case 'settings':settings();break
 case 'search':search();break
 case 'profile':dialog('<h2>Reading progress</h2><p>'+state.read.length+' of '+stories.length+' stories completed</p><progress max="'+stories.length+'" value="'+state.read.length+'"></progress><p>'+state.words.length+' words saved</p>'+state.read.map(i=>button('open '+i,icon(Check)+stories[i].en,'result')).join(''));break
-case 'say':stop();say((arg?state.words[n]:selected).w);break
-case 'listen':if(playing)stop();else{stop();play(0)}break
+case 'say':startAudio(b,arg?state.words[n]:selected);break
+case 'listen':if(playing)stop();else startAudio(b);break
 case 'close':modal.close()
 }
 save()
 }
 function settings(){
-dialog(`<h2>Reading settings</h2><p>Show while reading</p><div class="row">${button('pin','Pinyin',state.pin?'chosen':'')}${button('english','English',state.english?'chosen':'')}</div><p>Listening speed</p><select aria-label="Listening speed">${[0.5,0.65,0.8,1,1.2].map(x=>`<option value="${x}" ${x===state.speed?'selected':''}>${x}×</option>`).join('')}</select>`)
+dialog(`<h2>Reading settings</h2><p>Show while reading</p><div class="row">${button('pin','Pinyin',state.pin?'chosen':'')}${button('english','English',state.english?'chosen':'')}</div><p>Story playback speed</p><select aria-label="Story playback speed">${[0.5,0.65,0.8,1,1.2].map(x=>`<option value="${x}" ${x===state.speed?'selected':''}>${x}×</option>`).join('')}</select>`)
 $('dialog select').onchange=e=>{state.speed=+e.target.value;save()}
 }
 library()
