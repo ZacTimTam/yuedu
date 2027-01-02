@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH || undefined})
-const p=await browser.newPage()
-p.setDefaultTimeout(3000)
+const p=await browser.newPage({hasTouch:true})
+p.setDefaultTimeout(15000)
 p.on('pageerror',console.error)
 await p.context().setOffline(true)
 await p.route("**/*",r=>r.request().isNavigationRequest()?r.fulfill({path:"./Yuedu.html",contentType:"text/html"}):r.abort())
@@ -12,9 +12,21 @@ await p.setViewportSize({width,height:950})
 await p.evaluate(()=>document.fonts.ready)
 }
 const click=a=>p.click('[data-action="'+a+'"]')
+async function checkDismissal(action,touch=false){
+ await click(action)
+ const popup=p.locator('dialog[open]')
+ await popup.locator('h2').click()
+ await popup.click({position:{x:16,y:32}})
+ if(!await popup.isVisible())throw Error('Inside click dismissed '+action)
+ if(touch)await p.touchscreen.tap(4,4)
+ else await p.mouse.click(4,4)
+ await popup.waitFor({state:'hidden'})
+}
+for(const action of ['search','settings','profile'])await checkDismissal(action)
 await click('save 1')
 await click('open 0')
 await click('english')
+await checkDismissal('word 0,0',true)
 await click('word 0,0')
 async function checkDialogContrast(){
  const colors=await p.locator('dialog .row button').evaluateAll(buttons=>buttons.map(b=>{

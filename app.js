@@ -59,6 +59,24 @@ ${s.lines.map((l,i)=>`<section class="line"><div lang="zh-CN">${l.words.map((t,j
 ${s.index+1<s.chapters.length?button('chapter '+(s.index+1),'Next chapter'+icon(ArrowRight),'primary'):button('finish',icon(Check)+(state.read.includes(s.id)?'Finished · Back to '+page:'Finish story'),'primary')}</div></div>`
 if(chapter) $('.chapters select').onchange=e=>{showChapter(stories[s.id],+e.target.value);save()}
 }
+// Use native light dismissal where supported. Older browsers target the
+// dialog itself for clicks on both its padding and the backdrop.
+if ('closedBy' in modal) {
+  modal.closedBy = 'any'
+} else {
+  function onBackdrop(event) {
+    if (event.target !== modal) return false
+    const {left,right,top,bottom} = modal.getBoundingClientRect()
+    return event.clientX < left || event.clientX > right ||
+      event.clientY < top || event.clientY > bottom
+  }
+  let startedOutside = false
+  modal.addEventListener('pointerdown', event => { startedOutside = onBackdrop(event) })
+  modal.addEventListener('click', event => {
+    if (startedOutside && onBackdrop(event)) modal.close()
+    startedOutside = false
+  })
+}
 function dialog(content){
 modal.innerHTML=button('close',icon(X),'close','Close')+content
 if(!modal.open)modal.showModal()
